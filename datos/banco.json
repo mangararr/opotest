@@ -1,0 +1,64 @@
+{
+  "grupos": [
+    {
+      "id": "tema-1",
+      "nombre": "Tema 1",
+      "descripcion": "Primer bloque de contenidos",
+      "tests": [
+        {
+          "id": "test-001",
+          "titulo": "Test de demostración",
+          "descripcion": "Preguntas de ejemplo",
+          "penalizacion": {
+            "activa": true,
+            "valor": 0.25
+          },
+          "preguntas": [
+            {
+              "id": "p1",
+              "pregunta": "¿Cuál es la capital de España?",
+              "opciones": [
+                "Barcelona",
+                "Madrid",
+                "Sevilla",
+                "Valencia"
+              ],
+              "correcta": 1,
+              "explicacion": "Madrid es la capital de España."
+            },
+            {
+              "id": "p2",
+              "pregunta": "¿Cuánto es 7 × 8?",
+              "opciones": [
+                "54",
+                "56",
+                "64",
+                "48"
+              ],
+              "correcta": 1,
+              "explicacion": "7 multiplicado por 8 es 56."
+            },
+            {
+              "id": "p3",
+              "pregunta": "¿Qué planeta es conocido como el planeta rojo?",
+              "opciones": [
+                "Venus",
+                "Júpiter",
+                "Marte",
+                "Mercurio"
+              ],
+              "correcta": 2,
+              "explicacion": "Marte tiene una apariencia rojiza por los minerales de hierro oxidados de su superficie."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tema-2",
+      "nombre": "Tema 2",
+      "descripcion": "Segundo bloque de contenidos",
+      "tests": []
+    }
+  ]
+}
