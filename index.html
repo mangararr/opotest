@@ -1,126 +1,192 @@
 <!doctype html>
 <html lang="es">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#172554">
-  <title>MiTest · Plataforma de estudio</title>
-  <link rel="stylesheet" href="css/estilos.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#172554">
+    <title>MiTest · Plataforma de estudio</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script defer src="js/app.js"></script>
+    <script defer src="js/importador.js"></script>
 </head>
-
 <body>
-  <header class="topbar"><a class="brand" href="#" id="homeLink"><span class="brand-mark">✓</span> MiTest</a>
-    <nav><button id="navTests" class="nav-btn active">Mis test</button><button id="navAdmin"
-        class="nav-btn">Administración</button><button id="navStats" class="nav-btn">Estadísticas</button></nav>
-  </header>
-  <main class="container">
-    
-
-    <section id="testsScreen" class="screen hidden">
-      <div class="hero">
-        <p class="eyebrow">TU ESPACIO DE ESTUDIO</p>
-        <h1>Aprende a tu ritmo.</h1>
-        <p>Elige un grupo y realiza cualquiera de sus test.</p>
-      </div>
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">BIBLIOTECA</p>
-          <h2>Grupos y test</h2>
-        </div><span id="testCount" class="pill"></span>
-      </div>
-      <div id="groupsList" class="groups"></div>
-    </section>
-
-    <section id="adminScreen" class="screen hidden">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">GESTIÓN DE CONTENIDO</p>
-          <h1>Administración</h1>
-          <p class="muted">Crea grupos, test y preguntas sin editar archivos JSON.</p>
-        </div>
-      </div>
-      <div class="admin-layout">
-        <aside class="panel admin-menu"><button class="admin-tab active" data-tab="groupsTab">Grupos</button><button
-            class="admin-tab" data-tab="testsTab">Tests y preguntas</button><button class="admin-tab" data-tab="dataTab">Importar /
-            exportar</button></aside>
-        <div class="panel admin-content">
-          <div id="groupsTab" class="tab-pane">
-            <h2>Grupos o temas</h2>
-            <form id="groupForm" class="inline-form"><input id="groupName" placeholder="Nombre del grupo (ej. Tema 3)"
-                required><input id="groupDesc" placeholder="Descripción opcional"><button class="button primary">Crear
-                grupo</button></form>
-            <div id="adminGroups"></div>
-          </div>
-          <div id="testsTab" class="tab-pane hidden">
-            <h2>Crear o editar test</h2>
-            <form id="testForm"><input type="hidden" id="editTestId"><label>Grupo<select id="testGroup"
-                  required></select></label><label>Nombre del test<input id="testTitle"
-                  placeholder="Ej. Test de repaso 1" required></label><label>Descripción<input id="testDesc"
-                  placeholder="Descripción opcional"></label>
-              <div class="two-col"><label><span><input type="checkbox" id="penaltyActive"> Activar
-                    penalización</span></label><label>Descuento por error<input id="penaltyValue" type="number" min="0"
-                    step="0.05" value="0.25"></label></div>
-              <div class="section-head">
-                <h3>Preguntas</h3><button type="button" id="addQuestion" class="button light">+ Añadir pregunta</button>
-              </div>
-              <div id="questionEditor"></div>
-              <div class="form-actions"><button class="button primary">Guardar test</button><button type="button"
-                  id="cancelEdit" class="button light">Limpiar</button></div>
-            </form>
-            <hr>
-            <h3>Tests existentes</h3>
-            <div id="adminTests"></div>
-          </div>
-         
-          <div id="dataTab" class="tab-pane hidden">
-            <h2>Copias y sincronización con GitHub</h2>
-            <p>Los cambios del panel se guardan en este navegador. Para llevarlos al repositorio, exporta el banco
-              actualizado y sustituye <code>datos/banco.json</code> en tu carpeta local.</p>
-            <div class="form-actions"><button id="exportData" class="button primary">Exportar banco.json</button><label
-                class="button light file-label">Importar banco JSON<input id="importData" type="file"
-                  accept=".json,application/json" hidden></label></div>
-            <p id="dataMessage" class="muted"></p>
-            <div class="notice">Consejo: conserva siempre una copia de seguridad antes de importar o reemplazar datos.
+    <header class="topbar">
+        <a class="brand" href="#" id="homeLink"><span class="brand-mark">✓</span> MiTest</a>
+        <nav aria-label="Navegación principal">
+            <button id="navTests" class="nav-btn active">Mis test</button>
+            <button id="navAdmin" class="nav-btn">Administración</button>
+            <button id="navStats" class="nav-btn">Estadísticas</button>
+        </nav>
+    </header>
+    <main class="container">
+        <p id="appMessage" class="notice hidden" role="status"></p>
+        <section id="testsScreen" class="screen">
+            <div class="hero">
+                <h1>Aprende a tu ritmo.</h1>
+                <p>Elige un tema y realiza cualquiera de sus test.</p>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
+            <div class="section-head">
+                <h2>Temas y test</h2><span id="testCount" class="pill">Cargando…</span>
+            </div>
+            <div class="two-col">
+                <label>Buscar test o preguntas<input id="searchLibrary" type="search" placeholder="Buscar…"></label>
+                <label>Filtrar por tema<select id="filterLibrary"><option value="">Todos los temas</option></select></label>
+            </div>
+            <div id="groupsList" class="groups"></div>
+        </section>
 
-    <section id="quizScreen" class="screen hidden"><button id="quitQuiz" class="back">← Salir del test</button>
-      <div class="quiz-head"><span id="quizName" class="pill"></span><span id="quizCounter" class="muted"></span></div>
-      <div class="progress">
-        <div id="progressBar"></div>
-      </div>
-      <article class="panel quiz-card">
-        <p class="eyebrow" id="quizGroup"></p>
-        <h2 id="quizQuestion"></h2>
-        <div id="quizOptions" class="options"></div>
-        <div class="form-actions"><button id="prevQuestion" class="button light">← Anterior</button><button
-            id="nextQuestion" class="button primary">Siguiente →</button></div>
-      </article>
-      <div class="quiz-bottom"><span id="answeredCount" class="muted"></span><button id="finishQuiz"
-          class="link-btn">Finalizar y corregir</button></div>
-    </section>
+        <section id="setupScreen" class="screen hidden">
+            <button id="cancelSetup" class="back">← Volver a mis test</button>
+            <div class="panel setup-card">
+                <h1 id="setupTitle"></h1>
+                <p class="muted" id="setupDetails"></p>
+                <form id="setupForm">
+                    <div class="two-col">
+                        <label>Número de preguntas<input id="questionLimit" type="number" min="1" step="1" required></label>
+                        <label>Modalidad<select id="quizMode"><option value="practica">Práctica</option><option value="examen">Examen</option></select></label>
+                        <label>Descuento por error (puntos por pregunta)<input id="quizPenalty" type="number" min="0" max="1" step="any" required></label>
+                        <label>Nota mínima para aprobar (sobre 10)<input id="quizPass" type="number" min="0" max="10" step="any" required></label>
+                    </div>
+                    <label class="check-line"><input id="randomQuestions" type="checkbox" checked> Seleccionar y ordenar preguntas aleatoriamente</label>
+                    <p class="muted tiny">En ambas modalidades la corrección es inmediata y la respuesta queda bloqueada. Las preguntas en blanco no penalizan.</p>
+                    <button class="button primary wide">Comenzar test</button>
+                </form>
+            </div>
+        </section>
 
-    <section id="resultScreen" class="screen hidden">
-      <p class="eyebrow">RESULTADO</p>
-      <h1>Resumen del test</h1>
-      <div id="resultSummary" class="panel result-summary"></div>
-      <div id="resultReview" class="review-list"></div><button id="backTests" class="button primary">Volver a mis
-        test</button>
-    </section>
-    <section id="statsScreen" class="screen hidden">
-      <p class="eyebrow">SEGUIMIENTO</p>
-      <h1>Estadísticas e historial</h1>
-      <div id="statsCards" class="stats"></div>
-      <div class="panel" id="historyList"></div><button id="clearHistory" class="button light danger">Borrar
-        historial</button>
-    </section>
-  </main>
-  <footer>MiTest · HTML + CSS + JavaScript · GitHub Pages</footer>
-  <script src="js/app.js"></script>
+        <section id="adminScreen" class="screen hidden">
+            <div class="section-head">
+                <div><h1>Administración</h1><p class="muted">Gestiona temas, test y preguntas.</p></div>
+            </div>
+            <div class="admin-layout">
+                <aside class="panel admin-menu">
+                    <button class="admin-tab active" data-tab="groupsTab">Temas</button>
+                    <button class="admin-tab" data-tab="testsTab">Tests y preguntas</button>
+                    <button class="admin-tab" data-tab="dataTab">Importar / exportar</button>
+                </aside>
+                <div class="panel admin-content">
+                    <div id="groupsTab" class="tab-pane">
+                        <h2>Temas</h2>
+                        <form id="groupForm" class="inline-form">
+                            <input id="groupName" placeholder="Nombre del tema" aria-label="Nombre del tema" required>
+                            <input id="groupDesc" placeholder="Descripción opcional" aria-label="Descripción">
+                            <button class="button primary">Crear tema</button>
+                        </form>
+                        <div id="adminGroups"></div>
+                    </div>
+                    <div id="testsTab" class="tab-pane hidden">
+                        <h2 id="editorTitle">Crear test</h2>
+                        <form id="testForm">
+                            <input type="hidden" id="editTestId">
+                            <label>Tema<select id="testGroup" required></select></label>
+                            <label>Nombre del test<input id="testTitle" placeholder="Ej. Test de repaso 1" required></label>
+                            <label>Descripción<input id="testDesc" placeholder="Descripción opcional"></label>
+                            <div class="two-col">
+                                <label class="check-line"><input type="checkbox" id="penaltyActive"> Activar penalización</label>
+                                <label>Descuento por error<input id="penaltyValue" type="number" min="0" max="1" step="any" value="0.25" required></label>
+                                <label>Nota mínima de aprobado<input id="passMark" type="number" min="0" max="10" step="any" value="5" required></label>
+                            </div>
+                            <div class="section-head"><h3>Preguntas</h3><span id="editorCount" class="pill"></span></div>
+                            <div class="form-actions">
+                                <button type="button" id="addQuestion" class="button light">+ Añadir pregunta</button>
+                                <button type="button" id="addTenQuestions" class="button light">+ Añadir 10 preguntas</button>
+                                <button type="button" id="bulkEdit" class="button light">Edición masiva</button>
+                            </div>
+                            <label>Buscar dentro de este test<input id="searchQuestions" type="search" placeholder="Enunciado, opciones o explicación"></label>
+                            <div id="questionEditor"></div>
+                            <div id="bulkPanel" class="hidden">
+                                <h3>Edición masiva de preguntas</h3>
+                                <p class="muted">Pega filas de Excel sin encabezados, empezando en la primera celda. La respuesta correcta debe ser A, B, C o D.</p>
+                                <div class="table-scroll">
+                                    <table id="bulkTable">
+                                        <thead><tr><th>Pregunta</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Correcta</th><th>Explicación</th><th>Acciones</th></tr></thead>
+                                        <tbody id="bulkRows"></tbody>
+                                    </table>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" id="bulkAdd" class="button light">+ Fila</button>
+                                    <button type="button" id="bulkApply" class="button primary">Aplicar cambios</button>
+                                    <button type="button" id="bulkCancel" class="button light">Cancelar edición</button>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button id="saveTestButton" class="button primary">Guardar test</button>
+                                <button type="button" id="cancelEdit" class="button light">Nuevo / limpiar</button>
+                            </div>
+                        </form>
+                        <hr>
+                        <h3>Tests existentes</h3>
+                        <div class="two-col">
+                            <label>Buscar test o preguntas<input id="searchTests" type="search" placeholder="Buscar…"></label>
+                            <label>Filtrar por tema<select id="filterTopic"><option value="">Todos los temas</option></select></label>
+                        </div>
+                        <div id="adminTests"></div>
+                    </div>
+
+                    <div id="dataTab" class="tab-pane hidden">
+                        <h2>Importación masiva de preguntas</h2>
+                        <p>Importa Excel o CSV. Los temas y test se crearán automáticamente.</p>
+                        <p class="muted tiny">Columnas: Tema, Test, Pregunta, A, B, C, D, Correcta, Explicación. Se admite una única respuesta correcta (A–D o 1–4). La explicación es opcional.</p>
+                        <label>Modo de importación
+                            <select id="importMode">
+                                <option value="append">Añadir al banco existente</option>
+                                <option value="replace">Sustituir todo el banco</option>
+                            </select>
+                        </label>
+                        <div class="form-actions">
+                            <button id="downloadTemplate" class="button light">Descargar plantilla Excel</button>
+                            <button id="downloadCSV" class="button light">Descargar ejemplo CSV</button>
+                            <label class="button primary file-label">Importar Excel o CSV<input id="importExcel" type="file" accept=".xlsx,.xls,.csv,.tsv" hidden></label>
+                        </div>
+                        <p id="importMessage" class="notice hidden" role="status"></p>
+                        <hr>
+                        <h2>Copias y sincronización con GitHub</h2>
+                        <p>Las ediciones son locales a este navegador. Exporta el banco y sustituye <code>datos/banco.json</code> en tu carpeta de VS Code antes de hacer commit y push.</p>
+                        <div class="form-actions">
+                            <button id="exportData" class="button primary">Exportar banco.json</button>
+                            <label class="button light file-label">Importar banco JSON<input id="importData" type="file" accept=".json,application/json" hidden></label>
+                            <button id="reloadPublished" class="button light">Cargar banco publicado</button>
+                        </div>
+                        <p id="dataMessage" class="muted" role="status"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quizScreen" class="screen hidden">
+            <button id="quitQuiz" class="back">← Salir del test</button>
+            <div class="quiz-head"><span id="quizName" class="pill"></span><span id="quizCounter" class="muted"></span></div>
+            <div class="progress"><div id="progressBar"></div></div>
+            <article class="panel quiz-card">
+                <p class="eyebrow" id="quizGroup"></p>
+                <h2 id="quizQuestion"></h2>
+                <div id="quizOptions" class="options"></div>
+                <div id="instantFeedback" class="feedback hidden" role="status" aria-live="polite"></div>
+                <div class="form-actions">
+                    <button id="prevQuestion" class="button light">← Anterior</button>
+                    <button id="nextQuestion" class="button primary">Siguiente →</button>
+                </div>
+            </article>
+            <div class="quiz-bottom"><span id="answeredCount" class="muted"></span><button id="finishQuiz" class="link-btn">Finalizar test</button></div>
+        </section>
+
+        <section id="resultScreen" class="screen hidden">
+            <h1>Resumen del test</h1>
+            <div id="resultSummary" class="panel result-summary"></div>
+            <div class="form-actions">
+                <button id="backTests" class="button primary">Volver a mis test</button>
+                <button id="retryQuiz" class="button light">Repetir test</button>
+                <label>Revisión<select id="reviewFilter"><option value="all">Todas las preguntas</option><option value="wrong">Falladas</option><option value="correct">Acertadas</option><option value="blank">Sin responder</option></select></label>
+            </div>
+            <div id="resultReview" class="review-list"></div>
+        </section>
+        <section id="statsScreen" class="screen hidden">
+            <h1>Estadísticas e historial</h1>
+            <div id="statsCards" class="stats"></div>
+            <div class="panel" id="historyList"></div>
+            <button id="clearHistory" class="button light danger">Borrar historial</button>
+        </section>
+    </main>
+    <footer>MiTest · GitHub Pages</footer>
 </body>
-
 </html>
