@@ -1,0 +1,16 @@
+{
+  "categorias": [
+    {
+      "id": "demo",
+      "nombre": "Test de demostración",
+      "tests": [
+        {
+          "id": "test_001",
+          "nombre": "Cultura general · 5 preguntas",
+          "descripcion": "Ejemplo para probar la aplicación",
+          "archivo": "test_001.json"
+        }
+      ]
+    }
+  ]
+}

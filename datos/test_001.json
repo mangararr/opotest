@@ -1,0 +1,70 @@
+{
+  "titulo": "Cultura general · Test 1",
+  "descripcion": "Cinco preguntas de ejemplo para comprobar el funcionamiento.",
+  "penalizacion": {
+    "activa": true,
+    "valor": 0.25
+  },
+  "preguntas": [
+    {
+      "id": "p1",
+      "pregunta": "¿Cuál es la capital de España?",
+      "opciones": [
+        "Barcelona",
+        "Madrid",
+        "Sevilla",
+        "Valencia"
+      ],
+      "correcta": 1,
+      "explicacion": "Madrid es la capital de España."
+    },
+    {
+      "id": "p2",
+      "pregunta": "¿Cuánto es 7 × 8?",
+      "opciones": [
+        "54",
+        "56",
+        "64",
+        "48"
+      ],
+      "correcta": 1,
+      "explicacion": "7 multiplicado por 8 es 56."
+    },
+    {
+      "id": "p3",
+      "pregunta": "¿Qué planeta es conocido como el planeta rojo?",
+      "opciones": [
+        "Venus",
+        "Júpiter",
+        "Marte",
+        "Mercurio"
+      ],
+      "correcta": 2,
+      "explicacion": "Su color rojizo se debe a minerales de hierro oxidados en su superficie."
+    },
+    {
+      "id": "p4",
+      "pregunta": "¿En qué continente está Egipto?",
+      "opciones": [
+        "Asia",
+        "Europa",
+        "África",
+        "Oceanía"
+      ],
+      "correcta": 2,
+      "explicacion": "La mayor parte de Egipto se encuentra en el noreste de África."
+    },
+    {
+      "id": "p5",
+      "pregunta": "¿Cuál es el resultado de 100 ÷ 4?",
+      "opciones": [
+        "20",
+        "25",
+        "40",
+        "50"
+      ],
+      "correcta": 1,
+      "explicacion": "100 dividido entre 4 es 25."
+    }
+  ]
+}

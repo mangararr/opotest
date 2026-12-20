@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>Mi aplicación de test</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" id="inicioLink"><span class="brand-mark">✓</span> MiTest</a>
+    <span class="top-note">Practica · Aprende · Mejora</span>
+  </header>
+
+  <main class="container">
+    <section id="pantallaInicio" class="screen">
+      <div class="hero">
+        <p class="eyebrow">TU ESPACIO DE ESTUDIO</p>
+        <h1>Prepárate a tu ritmo.</h1>
+        <p class="lead">Elige un test, responde las preguntas y consulta tus resultados e historial.</p>
+      </div>
+      <div class="section-heading">
+        <div><p class="eyebrow">BIBLIOTECA</p><h2>Tests disponibles</h2></div>
+        <span id="contadorTests" class="pill"></span>
+      </div>
+      <div id="listaCategorias" class="category-list"></div>
+      <section class="history-preview panel">
+        <div class="section-heading compact"><div><p class="eyebrow">SEGUIMIENTO</p><h2>Tu actividad</h2></div><button id="verHistorial" class="button button-light">Ver historial</button></div>
+        <div id="resumenInicio" class="stats-grid"></div>
+      </section>
+    </section>
+
+    <section id="pantallaPreparacion" class="screen hidden">
+      <button class="back-link" id="volverInicio">← Volver a los tests</button>
+      <div class="panel setup-panel">
+        <p class="eyebrow">CONFIGURAR PRUEBA</p>
+        <h1 id="tituloPreparacion">Test</h1>
+        <p id="descripcionPreparacion" class="muted"></p>
+        <div class="setup-grid">
+          <label>Modalidad
+            <select id="modoTest"><option value="examen">Modo examen</option><option value="estudio">Modo estudio</option></select>
+          </label>
+          <label>Número de preguntas
+            <select id="cantidadPreguntas"><option value="todas">Todas las preguntas</option><option value="10">10 preguntas</option><option value="20">20 preguntas</option><option value="30">30 preguntas</option></select>
+          </label>
+        </div>
+        <div class="info-box" id="infoPenalizacion"></div>
+        <button id="comenzarTest" class="button button-primary button-wide">Comenzar test →</button>
+      </div>
+    </section>
+
+    <section id="pantallaTest" class="screen hidden">
+      <div class="test-top"><button id="salirTest" class="back-link">← Salir del test</button><span id="etiquetaModo" class="pill"></span></div>
+      <div class="progress-row"><span id="progresoTexto">Pregunta 1 de 5</span><span id="progresoPorcentaje">0%</span></div>
+      <div class="progress-track"><div id="barraProgreso"></div></div>
+      <article class="panel question-panel">
+        <div class="question-meta"><span id="categoriaPregunta" class="eyebrow"></span><span id="numeroPregunta" class="pill"></span></div>
+        <h2 id="textoPregunta"></h2>
+        <div id="listaOpciones" class="options"></div>
+        <div class="question-actions"><button id="anteriorPregunta" class="button button-light">← Anterior</button><button id="siguientePregunta" class="button button-primary">Siguiente →</button></div>
+      </article>
+      <div class="test-foot"><span id="respondidasTexto">0 respondidas</span><button id="finalizarTest" class="text-button">Finalizar y corregir</button></div>
+    </section>
+
+    <section id="pantallaResultado" class="screen hidden">
+      <p class="eyebrow">RESULTADO DE LA PRUEBA</p>
+      <h1>Este es tu resultado.</h1>
+      <div id="resultadoPrincipal" class="panel result-panel"></div>
+      <div id="detalleResultado" class="review-list"></div>
+      <div class="result-actions"><button id="repetirTest" class="button button-primary">Repetir test</button><button id="resultadoInicio" class="button button-light">Volver al inicio</button></div>
+    </section>
+
+    <section id="pantallaHistorial" class="screen hidden">
+      <button id="historialInicio" class="back-link">← Volver al inicio</button>
+      <p class="eyebrow">SEGUIMIENTO</p><h1>Tu historial</h1>
+      <div id="estadisticas" class="stats-grid"></div>
+      <div id="listaHistorial" class="panel history-list"></div>
+      <button id="borrarHistorial" class="button button-light danger-button">Borrar historial de este navegador</button>
+    </section>
+  </main>
+  <footer>MiTest · Aplicación estática con GitHub Pages</footer>
+  <script src="js/app.js"></script>
+</body>
+</html>
