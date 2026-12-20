@@ -1,16 +1,26 @@
-const BANK_URL="datos/banco.json",BANK_KEY="mitest_banco_local_v2",HISTORY_KEY="mitest_historial_v2",PASS_KEY="mitest_password_v2",SESSION_KEY="mitest_session_v2";
+const BANK_URL="datos/banco.json",BANK_KEY="mitest_banco_local_v2",HISTORY_KEY="mitest_historial_v2";
 let bank={grupos:[]},activeQuiz=null,quizQuestions=[],answers={},questionIndex=0,lastResult=null;
 const $=id=>document.getElementById(id);
-const screens=["loginScreen","testsScreen","adminScreen","quizScreen","resultScreen","statsScreen"];
+const screens=["testsScreen","adminScreen","quizScreen","resultScreen","statsScreen"];
 const uid=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function show(id){screens.forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0);}
 function allTests(){return bank.grupos.flatMap(g=>g.tests.map(t=>({...t,groupId:g.id,groupName:g.nombre})));}
 function saveBank(){localStorage.setItem(BANK_KEY,JSON.stringify(bank));}
 function loadLocalBank(){try{const v=JSON.parse(localStorage.getItem(BANK_KEY));if(v&&Array.isArray(v.grupos))bank=v;}catch(e){console.warn(e);}}
-async function init(){try{const r=await fetch(BANK_URL);if(!r.ok)throw Error();bank=await r.json();}catch(e){bank={grupos:[]};}loadLocalBank();if(sessionStorage.getItem(SESSION_KEY)==="yes")show("testsScreen");else show("loginScreen");renderAll();}
-function enter(){const saved=localStorage.getItem(PASS_KEY);if(!saved){sessionStorage.setItem(SESSION_KEY,"yes");show("testsScreen");return true;}const typed=$("passwordInput").value;if(hash(typed)===saved){sessionStorage.setItem(SESSION_KEY,"yes");$("loginError").textContent="";show("testsScreen");return true;}$("loginError").textContent="Contraseña incorrecta.";return false;}
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
+async function init() {
+    try {
+        const r = await fetch(BANK_URL);
+        if (!r.ok) throw Error();
+        bank = await r.json();
+    } catch (e) {
+        bank = { grupos: [] };
+    }
+
+    loadLocalBank();
+    show("testsScreen");
+    renderAll();
+}
 function renderAll(){renderGroups();renderAdminGroups();renderAdminTests();renderGroupSelect();renderStats();}
 function renderGroups(){$("testCount").textContent=`${allTests().length} tests · ${bank.grupos.length} grupos`;$("groupsList").innerHTML=bank.grupos.length?bank.grupos.map(g=>`<article class="group-card"><h3>${esc(g.nombre)}</h3><p>${esc(g.descripcion||"")} · ${g.tests.length} test</p>${g.tests.map(t=>`<div class="test-row"><div><strong>${esc(t.titulo)}</strong><small>${t.preguntas.length} preguntas</small></div><button class="button primary" data-play="${g.id}|${t.id}">Realizar</button></div>`).join("")||'<p class="muted">Todavía no hay test en este grupo.</p>'}</article>`).join(""):'<div class="panel">Crea tu primer grupo desde Administración.</div>';$("groupsList").querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startQuiz(...b.dataset.play.split("|")));}
 function renderAdminGroups(){$("adminGroups").innerHTML=bank.grupos.map(g=>`<div class="admin-group-row"><div><strong>${esc(g.nombre)}</strong><div class="muted tiny">${esc(g.descripcion)} · ${g.tests.length} test</div></div><div class="row-actions"><button class="small-btn" data-rename="${g.id}">Renombrar</button><button class="small-btn danger" data-delgroup="${g.id}">Eliminar</button></div></div>`).join("");$("adminGroups").querySelectorAll("[data-rename]").forEach(b=>b.onclick=()=>{const g=bank.grupos.find(x=>x.id===b.dataset.rename);const n=prompt("Nuevo nombre del grupo",g.nombre);if(n?.trim()){g.nombre=n.trim();saveBank();renderAll();}});$("adminGroups").querySelectorAll("[data-delgroup]").forEach(b=>b.onclick=()=>{const g=bank.grupos.find(x=>x.id===b.dataset.delgroup);if(g.tests.length&&!confirm("El grupo contiene test. Se eliminarán también. ¿Continuar?"))return;if(confirm("¿Eliminar este grupo?")){bank.grupos=bank.grupos.filter(x=>x.id!==g.id);saveBank();renderAll();}});}
@@ -34,14 +44,11 @@ function renderStats(){const h=readHistory(),avg=h.length?h.reduce((a,x)=>a+x.gr
 function exportBank(){const blob=new Blob([JSON.stringify(bank,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="banco.json";a.click();URL.revokeObjectURL(url);$("dataMessage").textContent="Exportación preparada. Sustituye datos/banco.json en tu carpeta local por el archivo descargado.";}
 function importBank(file){const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!Array.isArray(parsed.grupos))throw Error("Formato no válido: falta el array grupos.");if(!confirm("La importación sustituirá el banco actual de este navegador. ¿Continuar?"))return;bank=parsed;saveBank();renderAll();$("dataMessage").textContent="Banco importado correctamente.";}catch(e){alert("No se pudo importar: "+e.message);}};reader.readAsText(file);}
 function switchTab(tab){document.querySelectorAll(".admin-tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tab-pane").forEach(p=>p.classList.toggle("hidden",p.id!==tab));}
-$("loginForm").onsubmit=e=>{e.preventDefault();enter();};
-$("logout").onclick=()=>{sessionStorage.removeItem(SESSION_KEY);$("passwordInput").value="";show("loginScreen");};
 $("navTests").onclick=()=>show("testsScreen");$("navAdmin").onclick=()=>{show("adminScreen");renderAll();};$("navStats").onclick=()=>{renderStats();show("statsScreen");};
 $("homeLink").onclick=e=>{e.preventDefault();show("testsScreen");};
 $("groupForm").onsubmit=e=>{e.preventDefault();const n=$("groupName").value.trim();if(!n)return;bank.grupos.push({id:uid(),nombre:n,descripcion:$("groupDesc").value.trim(),tests:[]});saveBank();$("groupForm").reset();renderAll();};
 document.querySelectorAll(".admin-tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 $("testForm").onsubmit=saveTest;$("addQuestion").onclick=()=>addQuestion();$("cancelEdit").onclick=clearTestForm;
-$("passwordForm").onsubmit=e=>{e.preventDefault();const a=$("newPassword").value,b=$("confirmPassword").value;if(a.length<6||a!==b){$("passwordMessage").textContent="Las contraseñas deben coincidir y tener al menos 6 caracteres.";return;}localStorage.setItem(PASS_KEY,hash(a));$("passwordForm").reset();$("passwordMessage").textContent="Contraseña guardada en este navegador.";};
 $("exportData").onclick=exportBank;$("importData").onchange=e=>{if(e.target.files[0])importBank(e.target.files[0]);e.target.value="";};
 $("prevQuestion").onclick=()=>{if(questionIndex>0){questionIndex--;renderQuestion();}};$("nextQuestion").onclick=()=>{if(questionIndex<quizQuestions.length-1){questionIndex++;renderQuestion();}else finishQuiz();};$("finishQuiz").onclick=finishQuiz;$("quitQuiz").onclick=()=>{if(confirm("¿Salir del test? Perderás las respuestas de este intento."))show("testsScreen");};
 $("backTests").onclick=()=>{show("testsScreen");};$("clearHistory").onclick=()=>{if(confirm("¿Borrar todo el historial de este navegador?")){localStorage.removeItem(HISTORY_KEY);renderStats();}};
