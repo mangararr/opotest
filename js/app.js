@@ -1,107 +1,48 @@
-const DATA_INDEX = "datos/categorias.json";
-const STORAGE_KEY = "mitest_historial_v1";
-let tests = [];
-let testActual = null;
-let preguntasActuales = [];
-let respuestas = {};
-let indicePregunta = 0;
-let ultimoResultado = null;
-
-const $ = id => document.getElementById(id);
-const pantallas = ["pantallaInicio","pantallaPreparacion","pantallaTest","pantallaResultado","pantallaHistorial"];
-function mostrar(id){pantallas.forEach(p=>$(p).classList.toggle("hidden",p!==id));window.scrollTo({top:0,behavior:"smooth"});}
-function escapar(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function cargarCatalogo(){
-  try{
-    const r=await fetch(DATA_INDEX); if(!r.ok) throw new Error("No se pudo leer datos/categorias.json");
-    const catalogo=await r.json(); tests=[];
-    for(const cat of catalogo.categorias||[]){
-      for(const item of cat.tests||[]) tests.push({...item,categoria:cat.nombre,ruta:`datos/${item.archivo}`});
-    }
-    $("contadorTests").textContent=`${tests.length} tests`;
-    renderCatalogo(catalogo.categorias||[]);
-  }catch(e){$("listaCategorias").innerHTML=`<div class="panel">No se pudo cargar el catálogo. Comprueba que existe <code>${DATA_INDEX}</code> y que el JSON es válido.</div>`;console.error(e);}
-  renderResumenInicio();
-}
-function renderCatalogo(categorias){
-  $("listaCategorias").innerHTML=categorias.map(cat=>`<article class="category-card"><h3>${escapar(cat.nombre)}</h3>${(cat.tests||[]).map(t=>`<div class="test-card"><div><strong>${escapar(t.nombre)}</strong><small>${escapar(t.descripcion||"Test de práctica")}</small></div><button class="button button-primary" data-test="${escapar(t.id)}">Abrir</button></div>`).join("")}</article>`).join("");
-  $("listaCategorias").querySelectorAll("[data-test]").forEach(b=>b.addEventListener("click",()=>prepararTest(b.dataset.test)));
-}
-async function prepararTest(id){
-  const meta=tests.find(t=>t.id===id); if(!meta)return;
-  try{
-    const r=await fetch(meta.ruta);if(!r.ok)throw new Error("No se pudo cargar el archivo");
-    const data=await r.json();
-    if(!Array.isArray(data.preguntas)||!data.preguntas.length)throw new Error("El test no contiene preguntas.");
-    testActual={...data,...meta};
-    $("tituloPreparacion").textContent=data.titulo||meta.nombre;
-    $("descripcionPreparacion").textContent=data.descripcion||meta.categoria;
-    const p=data.penalizacion||{activa:false,valor:0};
-    $("infoPenalizacion").textContent=p.activa?`Este test penaliza ${p.valor} punto(s) por cada respuesta incorrecta. La puntuación mínima será 0.`:"Este test no aplica penalización por respuestas incorrectas.";
-    mostrar("pantallaPreparacion");
-  }catch(e){alert(`No se pudo abrir el test: ${e.message}`);}
-}
-function iniciarTest(){
-  let pool=[...testActual.preguntas];
-  const cantidad=$("cantidadPreguntas").value;
-  if(cantidad!=="todas")pool=pool.slice(0,Number(cantidad));
-  preguntasActuales=pool;respuestas={};indicePregunta=0;
-  $("etiquetaModo").textContent=$("modoTest").value==="examen"?"Modo examen":"Modo estudio";
-  mostrar("pantallaTest");renderPregunta();
-}
-function renderPregunta(){
-  const p=preguntasActuales[indicePregunta],total=preguntasActuales.length;
-  $("progresoTexto").textContent=`Pregunta ${indicePregunta+1} de ${total}`;
-  $("progresoPorcentaje").textContent=`${Math.round((indicePregunta)/total*100)}%`;
-  $("barraProgreso").style.width=`${indicePregunta/total*100}%`;
-  $("categoriaPregunta").textContent=testActual.categoria||"TEST";
-  $("numeroPregunta").textContent=`${indicePregunta+1} / ${total}`;
-  $("textoPregunta").textContent=p.pregunta;
-  $("listaOpciones").innerHTML=(p.opciones||[]).map((op,i)=>`<label class="option ${respuestas[p.id]===i?"selected":""}"><input type="radio" name="respuesta" value="${i}" ${respuestas[p.id]===i?"checked":""}><span>${escapar(op)}</span></label>`).join("");
-  $("listaOpciones").querySelectorAll("input").forEach(input=>input.addEventListener("change",()=>{respuestas[p.id]=Number(input.value);renderPregunta();}));
-  $("anteriorPregunta").disabled=indicePregunta===0;
-  $("siguientePregunta").textContent=indicePregunta===total-1?"Revisar respuestas →":"Siguiente →";
-  $("respondidasTexto").textContent=`${Object.keys(respuestas).length} de ${total} respondidas`;
-}
-function finalizar(){
-  const total=preguntasActuales.length,respondidas=Object.keys(respuestas).length;
-  if(respondidas<total&&!confirm(`Has respondido ${respondidas} de ${total} preguntas. ¿Quieres finalizar igualmente?`))return;
-  const penal=testActual.penalizacion||{activa:false,valor:0};
-  let aciertos=0,errores=0,blancas=0;
-  preguntasActuales.forEach(p=>{if(respuestas[p.id]===undefined)blancas++;else if(respuestas[p.id]===p.correcta)aciertos++;else errores++;});
-  const puntos=Math.max(0,aciertos-(penal.activa?errores*Number(penal.valor||0):0));
-  const nota=total?Math.round((puntos/total)*1000)/100:0;
-  ultimoResultado={id:Date.now(),testId:testActual.id,titulo:testActual.titulo||testActual.nombre,categoria:testActual.categoria,fecha:new Date().toISOString(),modo:$("modoTest").value,total,aciertos,errores,blancas,puntos,nota,penalizacion:penal.activa?Number(penal.valor||0):0};
-  guardarResultado(ultimoResultado);renderResultado();mostrar("pantallaResultado");
-}
-function guardarResultado(r){const h=leerHistorial();h.unshift(r);localStorage.setItem(STORAGE_KEY,JSON.stringify(h.slice(0,200)));}
-function leerHistorial(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");}catch{return [];}}
-function renderResultado(){
-  const r=ultimoResultado;
-  $("resultadoPrincipal").innerHTML=`<div class="score-circle">${r.nota.toFixed(2)}<small>sobre 10</small></div><div class="result-summary"><h2>${escapar(r.titulo)}</h2><p class="muted">${r.nota>=5?"¡Buen trabajo! Sigue practicando.":"Sigue entrenando: la práctica te ayudará a mejorar."}</p><div class="stats-grid"><div class="stat"><strong>${r.aciertos}</strong><span>Aciertos</span></div><div class="stat"><strong>${r.errores}</strong><span>Errores</span></div><div class="stat"><strong>${r.blancas}</strong><span>Sin responder</span></div></div></div>`;
-  const modoEstudio=r.modo==="estudio";
-  $("detalleResultado").innerHTML=preguntasActuales.map((p,i)=>{
-    const resp=respuestas[p.id],ok=resp===p.correcta,clase=resp===undefined?"":ok?"correct":"wrong";
-    return `<article class="review-item ${clase}"><h3>${i+1}. ${escapar(p.pregunta)}</h3><p class="${ok?"good":resp===undefined?"":"bad"}">${resp===undefined?"Sin responder":ok?"Respuesta correcta":`Tu respuesta: ${escapar(p.opciones[resp])}`}</p><p><strong>Respuesta correcta:</strong> ${escapar(p.opciones[p.correcta])}</p>${p.explicacion?`<p><strong>Explicación:</strong> ${escapar(p.explicacion)}</p>`:""}</article>`;
-  }).join("");
-}
-function resumenHTML(h){const n=h.length,media=n?h.reduce((a,x)=>a+x.nota,0)/n:0,mejor=n?Math.max(...h.map(x=>x.nota)):0;return `<div class="stat"><strong>${n}</strong><span>Tests realizados</span></div><div class="stat"><strong>${media.toFixed(2)}</strong><span>Nota media</span></div><div class="stat"><strong>${mejor.toFixed(2)}</strong><span>Mejor nota</span></div>`;}
-function renderResumenInicio(){$("resumenInicio").innerHTML=resumenHTML(leerHistorial());}
-function verHistorial(){
-  const h=leerHistorial();$("estadisticas").innerHTML=resumenHTML(h);
-  $("listaHistorial").innerHTML=h.length?h.map(r=>`<div class="history-row"><div><strong>${escapar(r.titulo)}</strong><small>${new Date(r.fecha).toLocaleString("es-ES")} · ${r.modo==="examen"?"Examen":"Estudio"} · ${r.aciertos}/${r.total} aciertos</small></div><strong>${Number(r.nota).toFixed(2)}/10</strong></div>`).join(""):"Todavía no hay resultados guardados en este navegador.";
-  mostrar("pantallaHistorial");
-}
-$("comenzarTest").addEventListener("click",iniciarTest);
-$("anteriorPregunta").addEventListener("click",()=>{if(indicePregunta>0){indicePregunta--;renderPregunta();}});
-$("siguientePregunta").addEventListener("click",()=>{if(indicePregunta<preguntasActuales.length-1){indicePregunta++;renderPregunta();}else finalizar();});
-$("finalizarTest").addEventListener("click",finalizar);
-$("salirTest").addEventListener("click",()=>{if(confirm("¿Quieres salir? El progreso de este intento se perderá."))mostrar("pantallaInicio");});
-$("volverInicio").addEventListener("click",()=>mostrar("pantallaInicio"));
-$("resultadoInicio").addEventListener("click",()=>{mostrar("pantallaInicio");renderResumenInicio();});
-$("repetirTest").addEventListener("click",()=>prepararTest(testActual.id));
-$("verHistorial").addEventListener("click",verHistorial);
-$("historialInicio").addEventListener("click",()=>{mostrar("pantallaInicio");renderResumenInicio();});
-$("borrarHistorial").addEventListener("click",()=>{if(confirm("¿Borrar todos los resultados guardados en este navegador?")){localStorage.removeItem(STORAGE_KEY);verHistorial();renderResumenInicio();}});
-$("inicioLink").addEventListener("click",e=>{e.preventDefault();mostrar("pantallaInicio");});
-cargarCatalogo();
+const BANK_URL="datos/banco.json",BANK_KEY="mitest_banco_local_v2",HISTORY_KEY="mitest_historial_v2",PASS_KEY="mitest_password_v2",SESSION_KEY="mitest_session_v2";
+let bank={grupos:[]},activeQuiz=null,quizQuestions=[],answers={},questionIndex=0,lastResult=null;
+const $=id=>document.getElementById(id);
+const screens=["loginScreen","testsScreen","adminScreen","quizScreen","resultScreen","statsScreen"];
+const uid=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function show(id){screens.forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0);}
+function allTests(){return bank.grupos.flatMap(g=>g.tests.map(t=>({...t,groupId:g.id,groupName:g.nombre})));}
+function saveBank(){localStorage.setItem(BANK_KEY,JSON.stringify(bank));}
+function loadLocalBank(){try{const v=JSON.parse(localStorage.getItem(BANK_KEY));if(v&&Array.isArray(v.grupos))bank=v;}catch(e){console.warn(e);}}
+async function init(){try{const r=await fetch(BANK_URL);if(!r.ok)throw Error();bank=await r.json();}catch(e){bank={grupos:[]};}loadLocalBank();if(sessionStorage.getItem(SESSION_KEY)==="yes")show("testsScreen");else show("loginScreen");renderAll();}
+function enter(){const saved=localStorage.getItem(PASS_KEY);if(!saved){sessionStorage.setItem(SESSION_KEY,"yes");show("testsScreen");return true;}const typed=$("passwordInput").value;if(hash(typed)===saved){sessionStorage.setItem(SESSION_KEY,"yes");$("loginError").textContent="";show("testsScreen");return true;}$("loginError").textContent="Contraseña incorrecta.";return false;}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
+function renderAll(){renderGroups();renderAdminGroups();renderAdminTests();renderGroupSelect();renderStats();}
+function renderGroups(){$("testCount").textContent=`${allTests().length} tests · ${bank.grupos.length} grupos`;$("groupsList").innerHTML=bank.grupos.length?bank.grupos.map(g=>`<article class="group-card"><h3>${esc(g.nombre)}</h3><p>${esc(g.descripcion||"")} · ${g.tests.length} test</p>${g.tests.map(t=>`<div class="test-row"><div><strong>${esc(t.titulo)}</strong><small>${t.preguntas.length} preguntas</small></div><button class="button primary" data-play="${g.id}|${t.id}">Realizar</button></div>`).join("")||'<p class="muted">Todavía no hay test en este grupo.</p>'}</article>`).join(""):'<div class="panel">Crea tu primer grupo desde Administración.</div>';$("groupsList").querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startQuiz(...b.dataset.play.split("|")));}
+function renderAdminGroups(){$("adminGroups").innerHTML=bank.grupos.map(g=>`<div class="admin-group-row"><div><strong>${esc(g.nombre)}</strong><div class="muted tiny">${esc(g.descripcion)} · ${g.tests.length} test</div></div><div class="row-actions"><button class="small-btn" data-rename="${g.id}">Renombrar</button><button class="small-btn danger" data-delgroup="${g.id}">Eliminar</button></div></div>`).join("");$("adminGroups").querySelectorAll("[data-rename]").forEach(b=>b.onclick=()=>{const g=bank.grupos.find(x=>x.id===b.dataset.rename);const n=prompt("Nuevo nombre del grupo",g.nombre);if(n?.trim()){g.nombre=n.trim();saveBank();renderAll();}});$("adminGroups").querySelectorAll("[data-delgroup]").forEach(b=>b.onclick=()=>{const g=bank.grupos.find(x=>x.id===b.dataset.delgroup);if(g.tests.length&&!confirm("El grupo contiene test. Se eliminarán también. ¿Continuar?"))return;if(confirm("¿Eliminar este grupo?")){bank.grupos=bank.grupos.filter(x=>x.id!==g.id);saveBank();renderAll();}});}
+function renderGroupSelect(){$("testGroup").innerHTML=bank.grupos.map(g=>`<option value="${g.id}">${esc(g.nombre)}</option>`).join("");}
+function renderAdminTests(){$("adminTests").innerHTML=allTests().map(t=>`<div class="admin-test-row"><div><strong>${esc(t.titulo)}</strong><div class="muted tiny">${esc(t.groupName)} · ${t.preguntas.length} preguntas</div></div><div class="row-actions"><button class="small-btn" data-edit="${t.id}">Editar</button><button class="small-btn" data-copy="${t.id}">Duplicar</button><button class="small-btn danger" data-delete="${t.id}">Eliminar</button></div></div>`).join("")||'<p class="muted">No hay test creados todavía.</p>';$("adminTests").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editTest(b.dataset.edit));$("adminTests").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyTest(b.dataset.copy));$("adminTests").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteTest(b.dataset.delete));}
+function addQuestion(data={}){const wrap=document.createElement("div");wrap.className="question-editor";wrap.dataset.qid=data.id||uid();const opts=data.opciones||["","","",""];wrap.innerHTML=`<div class="question-editor-head"><strong class="q-label">Pregunta</strong><button type="button" class="small-btn danger remove-q">Eliminar pregunta</button></div><label>Enunciado<textarea class="q-text" rows="2" required>${esc(data.pregunta||"")}</textarea></label><div class="q-options"></div><button type="button" class="small-btn add-option">+ Añadir respuesta</button><label>Explicación (opcional)<textarea class="q-explain" rows="2">${esc(data.explicacion||"")}</textarea></label>`;const list=wrap.querySelector(".q-options");opts.forEach((op,i)=>addOption(list,op,i===(data.correcta??0)));wrap.querySelector(".add-option").onclick=()=>addOption(list,"",false);wrap.querySelector(".remove-q").onclick=()=>{wrap.remove();renumberQuestions();};$("questionEditor").append(wrap);renumberQuestions();}
+function addOption(list,value="",checked=false){const row=document.createElement("div");row.className="option-edit";row.innerHTML=`<input class="opt-text" placeholder="Texto de respuesta" value="${esc(value)}" required><label><input type="radio" name="correct-${list.closest('.question-editor').dataset.qid}" ${checked?"checked":""}> Correcta</label><button type="button" class="small-btn danger">×</button>`;row.querySelector("button").onclick=()=>{if(list.children.length>2)row.remove();else alert("Cada pregunta necesita al menos dos opciones.");};list.append(row);}
+function renumberQuestions(){document.querySelectorAll(".question-editor").forEach((q,i)=>q.querySelector(".q-label").textContent=`Pregunta ${i+1}`);}
+function clearTestForm(){$("testForm").reset();$("editTestId").value="";$("questionEditor").innerHTML="";addQuestion();$("penaltyValue").value="0.25";}
+function collectTest(){const qs=[...document.querySelectorAll(".question-editor")].map(q=>{const radios=[...q.querySelectorAll('input[type="radio"]')],correct=radios.findIndex(x=>x.checked);return{id:q.dataset.qid,pregunta:q.querySelector(".q-text").value.trim(),opciones:[...q.querySelectorAll(".opt-text")].map(x=>x.value.trim()),correcta:correct,explicacion:q.querySelector(".q-explain").value.trim()};});if(!qs.length||qs.some(q=>!q.pregunta||q.opciones.length<2||q.opciones.some(x=>!x)||q.correcta<0)){alert("Completa cada pregunta, añade al menos dos respuestas y marca la correcta.");return null;}return{titulo:$("testTitle").value.trim(),descripcion:$("testDesc").value.trim(),penalizacion:{activa:$("penaltyActive").checked,valor:Number($("penaltyValue").value)||0},preguntas:qs};}
+function editTest(id){const g=bank.grupos.find(g=>g.tests.some(t=>t.id===id)),t=g.tests.find(t=>t.id===id);$("editTestId").value=id;$("testGroup").value=g.id;$("testTitle").value=t.titulo;$("testDesc").value=t.descripcion||"";$("penaltyActive").checked=!!t.penalizacion?.activa;$("penaltyValue").value=t.penalizacion?.valor??.25;$("questionEditor").innerHTML="";t.preguntas.forEach(q=>addQuestion(q));document.querySelector('[data-tab="testsTab"]').click();window.scrollTo(0,0);}
+function copyTest(id){const t=allTests().find(x=>x.id===id);const g=bank.grupos.find(x=>x.id===t.groupId);const copy=JSON.parse(JSON.stringify(t));copy.id=uid();copy.titulo+=" (copia)";copy.preguntas.forEach(q=>q.id=uid());g.tests.push(copy);saveBank();renderAll();}
+function deleteTest(id){if(!confirm("¿Eliminar este test?"))return;bank.grupos.forEach(g=>g.tests=g.tests.filter(t=>t.id!==id));saveBank();renderAll();}
+function saveTest(e){e.preventDefault();const t=collectTest();if(!t)return;const id=$("editTestId").value||uid();const oldGroup=bank.grupos.find(g=>g.tests.some(x=>x.id===id));if(oldGroup)oldGroup.tests=oldGroup.tests.filter(x=>x.id!==id);const target=bank.grupos.find(g=>g.id===$("testGroup").value);if(!target){alert("Crea primero un grupo.");return;}target.tests.push({...t,id});saveBank();clearTestForm();renderAll();alert("Test guardado en este navegador. Exporta banco.json para incorporarlo al repositorio.");}
+function startQuiz(groupId,testId){const g=bank.grupos.find(x=>x.id===groupId),t=g.tests.find(x=>x.id===testId);activeQuiz={...t,groupName:g.nombre};quizQuestions=[...t.preguntas];answers={};questionIndex=0;$("quizName").textContent=t.titulo;$("quizGroup").textContent=g.nombre;renderQuestion();show("quizScreen");}
+function renderQuestion(){const q=quizQuestions[questionIndex];$("quizCounter").textContent=`Pregunta ${questionIndex+1} de ${quizQuestions.length}`;$("progressBar").style.width=`${questionIndex/quizQuestions.length*100}%`;$("quizQuestion").textContent=q.pregunta;$("quizOptions").innerHTML=q.opciones.map((o,i)=>`<label class="option ${answers[q.id]===i?"selected":""}"><input type="radio" name="answer" ${answers[q.id]===i?"checked":""} value="${i}"><span>${esc(o)}</span></label>`).join("");$("quizOptions").querySelectorAll("input").forEach(x=>x.onchange=()=>{answers[q.id]=Number(x.value);renderQuestion();});$("prevQuestion").disabled=questionIndex===0;$("nextQuestion").textContent=questionIndex===quizQuestions.length-1?"Revisar →":"Siguiente →";$("answeredCount").textContent=`${Object.keys(answers).length}/${quizQuestions.length} respondidas`;}
+function finishQuiz(){const total=quizQuestions.length,answered=Object.keys(answers).length;if(answered<total&&!confirm(`Has respondido ${answered} de ${total}. ¿Finalizar igualmente?`))return;let correct=0,wrong=0,blank=0;quizQuestions.forEach(q=>{if(answers[q.id]===undefined)blank++;else if(answers[q.id]===q.correcta)correct++;else wrong++;});const p=activeQuiz.penalizacion||{activa:false,valor:0},points=Math.max(0,correct-(p.activa?wrong*Number(p.valor):0)),grade=points/total*10;lastResult={id:Date.now(),title:activeQuiz.titulo,group:activeQuiz.groupName,date:new Date().toISOString(),mode:"final",total,correct,wrong,blank,grade};const hist=readHistory();hist.unshift(lastResult);localStorage.setItem(HISTORY_KEY,JSON.stringify(hist.slice(0,300)));renderResult();show("resultScreen");}
+function renderResult(){$("resultSummary").innerHTML=`<div class="score">${lastResult.grade.toFixed(2)}<small style="font:12px sans-serif"> / 10</small></div><div><h2>${esc(lastResult.title)}</h2><p class="muted">${esc(lastResult.group)} · ${lastResult.correct} aciertos · ${lastResult.wrong} errores · ${lastResult.blank} en blanco</p></div>`;$("resultReview").innerHTML=quizQuestions.map((q,i)=>{const a=answers[q.id],ok=a===q.correcta;return `<article class="review ${ok?"good":"bad"}"><strong>${i+1}. ${esc(q.pregunta)}</strong><p>${a===undefined?"Sin responder":`Tu respuesta: ${esc(q.opciones[a])}`}</p><p><strong>Correcta:</strong> ${esc(q.opciones[q.correcta])}</p>${q.explicacion?`<p>${esc(q.explicacion)}</p>`:""}</article>`}).join("");}
+function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}catch{return [];}}
+function renderStats(){const h=readHistory(),avg=h.length?h.reduce((a,x)=>a+x.grade,0)/h.length:0,best=h.length?Math.max(...h.map(x=>x.grade)):0;$("statsCards").innerHTML=[["Tests realizados",h.length],["Nota media",avg.toFixed(2)],["Mejor nota",best.toFixed(2)]].map(x=>`<div class="stat"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join("");$("historyList").innerHTML=h.length?h.map(x=>`<div class="history-row"><div><strong>${esc(x.title)}</strong><div class="muted tiny">${esc(x.group)} · ${new Date(x.date).toLocaleString("es-ES")}</div></div><strong>${x.grade.toFixed(2)}/10</strong></div>`).join(""):"Aún no has realizado ningún test.";}
+function exportBank(){const blob=new Blob([JSON.stringify(bank,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="banco.json";a.click();URL.revokeObjectURL(url);$("dataMessage").textContent="Exportación preparada. Sustituye datos/banco.json en tu carpeta local por el archivo descargado.";}
+function importBank(file){const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!Array.isArray(parsed.grupos))throw Error("Formato no válido: falta el array grupos.");if(!confirm("La importación sustituirá el banco actual de este navegador. ¿Continuar?"))return;bank=parsed;saveBank();renderAll();$("dataMessage").textContent="Banco importado correctamente.";}catch(e){alert("No se pudo importar: "+e.message);}};reader.readAsText(file);}
+function switchTab(tab){document.querySelectorAll(".admin-tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tab-pane").forEach(p=>p.classList.toggle("hidden",p.id!==tab));}
+$("loginForm").onsubmit=e=>{e.preventDefault();enter();};
+$("logout").onclick=()=>{sessionStorage.removeItem(SESSION_KEY);$("passwordInput").value="";show("loginScreen");};
+$("navTests").onclick=()=>show("testsScreen");$("navAdmin").onclick=()=>{show("adminScreen");renderAll();};$("navStats").onclick=()=>{renderStats();show("statsScreen");};
+$("homeLink").onclick=e=>{e.preventDefault();show("testsScreen");};
+$("groupForm").onsubmit=e=>{e.preventDefault();const n=$("groupName").value.trim();if(!n)return;bank.grupos.push({id:uid(),nombre:n,descripcion:$("groupDesc").value.trim(),tests:[]});saveBank();$("groupForm").reset();renderAll();};
+document.querySelectorAll(".admin-tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$("testForm").onsubmit=saveTest;$("addQuestion").onclick=()=>addQuestion();$("cancelEdit").onclick=clearTestForm;
+$("passwordForm").onsubmit=e=>{e.preventDefault();const a=$("newPassword").value,b=$("confirmPassword").value;if(a.length<6||a!==b){$("passwordMessage").textContent="Las contraseñas deben coincidir y tener al menos 6 caracteres.";return;}localStorage.setItem(PASS_KEY,hash(a));$("passwordForm").reset();$("passwordMessage").textContent="Contraseña guardada en este navegador.";};
+$("exportData").onclick=exportBank;$("importData").onchange=e=>{if(e.target.files[0])importBank(e.target.files[0]);e.target.value="";};
+$("prevQuestion").onclick=()=>{if(questionIndex>0){questionIndex--;renderQuestion();}};$("nextQuestion").onclick=()=>{if(questionIndex<quizQuestions.length-1){questionIndex++;renderQuestion();}else finishQuiz();};$("finishQuiz").onclick=finishQuiz;$("quitQuiz").onclick=()=>{if(confirm("¿Salir del test? Perderás las respuestas de este intento."))show("testsScreen");};
+$("backTests").onclick=()=>{show("testsScreen");};$("clearHistory").onclick=()=>{if(confirm("¿Borrar todo el historial de este navegador?")){localStorage.removeItem(HISTORY_KEY);renderStats();}};
+init();

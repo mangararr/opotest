@@ -1,85 +1,21 @@
 <!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172554">
-  <title>Mi aplicación de test</title>
-  <link rel="stylesheet" href="css/estilos.css">
-</head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172554"><title>MiTest · Plataforma de estudio</title><link rel="stylesheet" href="css/estilos.css"></head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" id="inicioLink"><span class="brand-mark">✓</span> MiTest</a>
-    <span class="top-note">Practica · Aprende · Mejora</span>
-  </header>
+<header class="topbar"><a class="brand" href="#" id="homeLink"><span class="brand-mark">✓</span> MiTest</a><nav><button id="navTests" class="nav-btn active">Mis test</button><button id="navAdmin" class="nav-btn">Administración</button><button id="navStats" class="nav-btn">Estadísticas</button></nav><button id="logout" class="nav-btn">Salir</button></header>
+<main class="container">
+<section id="loginScreen" class="login-wrap"><div class="login-card"><div class="brand-mark big">✓</div><p class="eyebrow">PLATAFORMA PRIVADA</p><h1>Bienvenido a MiTest</h1><p class="muted">Introduce la contraseña para acceder.</p><form id="loginForm"><input id="passwordInput" type="password" placeholder="Contraseña de acceso" autocomplete="current-password" required><button class="button primary wide">Entrar →</button><p id="loginError" class="error"></p></form><p class="tiny muted">La protección incluida es una barrera de acceso del navegador, no autenticación segura de servidor. Consulta el README antes de publicar contenido privado.</p></div></section>
 
-  <main class="container">
-    <section id="pantallaInicio" class="screen">
-      <div class="hero">
-        <p class="eyebrow">TU ESPACIO DE ESTUDIO</p>
-        <h1>Prepárate a tu ritmo.</h1>
-        <p class="lead">Elige un test, responde las preguntas y consulta tus resultados e historial.</p>
-      </div>
-      <div class="section-heading">
-        <div><p class="eyebrow">BIBLIOTECA</p><h2>Tests disponibles</h2></div>
-        <span id="contadorTests" class="pill"></span>
-      </div>
-      <div id="listaCategorias" class="category-list"></div>
-      <section class="history-preview panel">
-        <div class="section-heading compact"><div><p class="eyebrow">SEGUIMIENTO</p><h2>Tu actividad</h2></div><button id="verHistorial" class="button button-light">Ver historial</button></div>
-        <div id="resumenInicio" class="stats-grid"></div>
-      </section>
-    </section>
+<section id="testsScreen" class="screen hidden"><div class="hero"><p class="eyebrow">TU ESPACIO DE ESTUDIO</p><h1>Aprende a tu ritmo.</h1><p>Elige un grupo y realiza cualquiera de sus test.</p></div><div class="section-head"><div><p class="eyebrow">BIBLIOTECA</p><h2>Grupos y test</h2></div><span id="testCount" class="pill"></span></div><div id="groupsList" class="groups"></div></section>
 
-    <section id="pantallaPreparacion" class="screen hidden">
-      <button class="back-link" id="volverInicio">← Volver a los tests</button>
-      <div class="panel setup-panel">
-        <p class="eyebrow">CONFIGURAR PRUEBA</p>
-        <h1 id="tituloPreparacion">Test</h1>
-        <p id="descripcionPreparacion" class="muted"></p>
-        <div class="setup-grid">
-          <label>Modalidad
-            <select id="modoTest"><option value="examen">Modo examen</option><option value="estudio">Modo estudio</option></select>
-          </label>
-          <label>Número de preguntas
-            <select id="cantidadPreguntas"><option value="todas">Todas las preguntas</option><option value="10">10 preguntas</option><option value="20">20 preguntas</option><option value="30">30 preguntas</option></select>
-          </label>
-        </div>
-        <div class="info-box" id="infoPenalizacion"></div>
-        <button id="comenzarTest" class="button button-primary button-wide">Comenzar test →</button>
-      </div>
-    </section>
+<section id="adminScreen" class="screen hidden"><div class="section-head"><div><p class="eyebrow">GESTIÓN DE CONTENIDO</p><h1>Administración</h1><p class="muted">Crea grupos, test y preguntas sin editar archivos JSON.</p></div></div><div class="admin-layout"><aside class="panel admin-menu"><button class="admin-tab active" data-tab="groupsTab">Grupos</button><button class="admin-tab" data-tab="testsTab">Tests y preguntas</button><button class="admin-tab" data-tab="securityTab">Acceso</button><button class="admin-tab" data-tab="dataTab">Importar / exportar</button></aside><div class="panel admin-content">
+<div id="groupsTab" class="tab-pane"><h2>Grupos o temas</h2><form id="groupForm" class="inline-form"><input id="groupName" placeholder="Nombre del grupo (ej. Tema 3)" required><input id="groupDesc" placeholder="Descripción opcional"><button class="button primary">Crear grupo</button></form><div id="adminGroups"></div></div>
+<div id="testsTab" class="tab-pane hidden"><h2>Crear o editar test</h2><form id="testForm"><input type="hidden" id="editTestId"><label>Grupo<select id="testGroup" required></select></label><label>Nombre del test<input id="testTitle" placeholder="Ej. Test de repaso 1" required></label><label>Descripción<input id="testDesc" placeholder="Descripción opcional"></label><div class="two-col"><label><span><input type="checkbox" id="penaltyActive"> Activar penalización</span></label><label>Descuento por error<input id="penaltyValue" type="number" min="0" step="0.05" value="0.25"></label></div><div class="section-head"><h3>Preguntas</h3><button type="button" id="addQuestion" class="button light">+ Añadir pregunta</button></div><div id="questionEditor"></div><div class="form-actions"><button class="button primary">Guardar test</button><button type="button" id="cancelEdit" class="button light">Limpiar</button></div></form><hr><h3>Tests existentes</h3><div id="adminTests"></div></div>
+<div id="securityTab" class="tab-pane hidden"><h2>Contraseña de acceso</h2><p class="muted">Cambia la contraseña de entrada en este navegador. Esta función no impide que alguien técnicamente pueda inspeccionar los archivos públicos del sitio.</p><form id="passwordForm"><label>Nueva contraseña<input id="newPassword" type="password" minlength="6" required></label><label>Repetir contraseña<input id="confirmPassword" type="password" minlength="6" required></label><button class="button primary">Guardar contraseña</button><p id="passwordMessage" class="success"></p></form></div>
+<div id="dataTab" class="tab-pane hidden"><h2>Copias y sincronización con GitHub</h2><p>Los cambios del panel se guardan en este navegador. Para llevarlos al repositorio, exporta el banco actualizado y sustituye <code>datos/banco.json</code> en tu carpeta local.</p><div class="form-actions"><button id="exportData" class="button primary">Exportar banco.json</button><label class="button light file-label">Importar banco JSON<input id="importData" type="file" accept=".json,application/json" hidden></label></div><p id="dataMessage" class="muted"></p><div class="notice">Consejo: conserva siempre una copia de seguridad antes de importar o reemplazar datos.</div></div>
+</div></div></section>
 
-    <section id="pantallaTest" class="screen hidden">
-      <div class="test-top"><button id="salirTest" class="back-link">← Salir del test</button><span id="etiquetaModo" class="pill"></span></div>
-      <div class="progress-row"><span id="progresoTexto">Pregunta 1 de 5</span><span id="progresoPorcentaje">0%</span></div>
-      <div class="progress-track"><div id="barraProgreso"></div></div>
-      <article class="panel question-panel">
-        <div class="question-meta"><span id="categoriaPregunta" class="eyebrow"></span><span id="numeroPregunta" class="pill"></span></div>
-        <h2 id="textoPregunta"></h2>
-        <div id="listaOpciones" class="options"></div>
-        <div class="question-actions"><button id="anteriorPregunta" class="button button-light">← Anterior</button><button id="siguientePregunta" class="button button-primary">Siguiente →</button></div>
-      </article>
-      <div class="test-foot"><span id="respondidasTexto">0 respondidas</span><button id="finalizarTest" class="text-button">Finalizar y corregir</button></div>
-    </section>
+<section id="quizScreen" class="screen hidden"><button id="quitQuiz" class="back">← Salir del test</button><div class="quiz-head"><span id="quizName" class="pill"></span><span id="quizCounter" class="muted"></span></div><div class="progress"><div id="progressBar"></div></div><article class="panel quiz-card"><p class="eyebrow" id="quizGroup"></p><h2 id="quizQuestion"></h2><div id="quizOptions" class="options"></div><div class="form-actions"><button id="prevQuestion" class="button light">← Anterior</button><button id="nextQuestion" class="button primary">Siguiente →</button></div></article><div class="quiz-bottom"><span id="answeredCount" class="muted"></span><button id="finishQuiz" class="link-btn">Finalizar y corregir</button></div></section>
 
-    <section id="pantallaResultado" class="screen hidden">
-      <p class="eyebrow">RESULTADO DE LA PRUEBA</p>
-      <h1>Este es tu resultado.</h1>
-      <div id="resultadoPrincipal" class="panel result-panel"></div>
-      <div id="detalleResultado" class="review-list"></div>
-      <div class="result-actions"><button id="repetirTest" class="button button-primary">Repetir test</button><button id="resultadoInicio" class="button button-light">Volver al inicio</button></div>
-    </section>
-
-    <section id="pantallaHistorial" class="screen hidden">
-      <button id="historialInicio" class="back-link">← Volver al inicio</button>
-      <p class="eyebrow">SEGUIMIENTO</p><h1>Tu historial</h1>
-      <div id="estadisticas" class="stats-grid"></div>
-      <div id="listaHistorial" class="panel history-list"></div>
-      <button id="borrarHistorial" class="button button-light danger-button">Borrar historial de este navegador</button>
-    </section>
-  </main>
-  <footer>MiTest · Aplicación estática con GitHub Pages</footer>
-  <script src="js/app.js"></script>
-</body>
-</html>
+<section id="resultScreen" class="screen hidden"><p class="eyebrow">RESULTADO</p><h1>Resumen del test</h1><div id="resultSummary" class="panel result-summary"></div><div id="resultReview" class="review-list"></div><button id="backTests" class="button primary">Volver a mis test</button></section>
+<section id="statsScreen" class="screen hidden"><p class="eyebrow">SEGUIMIENTO</p><h1>Estadísticas e historial</h1><div id="statsCards" class="stats"></div><div class="panel" id="historyList"></div><button id="clearHistory" class="button light danger">Borrar historial</button></section>
+</main><footer>MiTest · HTML + CSS + JavaScript · GitHub Pages</footer><script src="js/app.js"></script></body></html>
