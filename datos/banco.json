@@ -50,7 +50,8 @@
               "correcta": 2,
               "explicacion": "Marte tiene una apariencia rojiza por los minerales de hierro oxidados de su superficie."
             }
-          ]
+          ],
+          "notaAprobado": 5
         }
       ]
     },
@@ -59,6 +60,373 @@
       "nombre": "Tema 2",
       "descripcion": "Segundo bloque de contenidos",
       "tests": []
+    },
+    {
+      "id": "1519512a-2eec-4347-8309-cfb9bed4a55f",
+      "nombre": "TEMA 1: LA EVOLUCIÓN DE LA EE EN EUROPA",
+      "descripcion": "",
+      "tests": [
+        {
+          "id": "c9855618-57e2-435c-8807-e5271c054932",
+          "titulo": "1. INTRODUCCIÓN",
+          "descripcion": "",
+          "penalizacion": {
+            "activa": false,
+            "valor": 0.25
+          },
+          "notaAprobado": 5,
+          "preguntas": [
+            {
+              "id": "b24f7e02-7268-4888-8c7e-5dc76782d918",
+              "pregunta": "¿Qué términos reflejan la evolución de la mirada hacia las personas consideradas diferentes?",
+              "opciones": [
+                "Endemoniado, deficiente, inválido, discapacitado o diverso funcional.",
+                "Endemoniado, subnormal, minusválido, discapacitado o diverso funcional.",
+                "Subnormal, minusválido, dependiente, discapacitado o diverso funcional.",
+                "Endemoniado, subnormal, minusválido, incapacitado o diverso funcional."
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "1b4946d0-e3aa-48e0-b506-94a191f7a69b",
+              "pregunta": "¿Qué reflejan estos términos?",
+              "opciones": [
+                "La evolución de los recursos educativos.",
+                "La evolución de los diagnósticos clínicos.",
+                "La evolución de la mirada hacia las personas consideradas diferentes.",
+                "La evolución de las modalidades de escolarización."
+              ],
+              "correcta": 2,
+              "explicacion": ""
+            },
+            {
+              "id": "b96596a4-997b-42ad-a07b-ff9edc27cb68",
+              "pregunta": "¿Por qué ha sido impulsado especialmente este cambio?",
+              "opciones": [
+                "Por la normativa de las últimas décadas.",
+                "Por la formación del profesorado.",
+                "Por los avances científicos.",
+                "Por las demandas sociales."
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "f9bdc40c-cebd-4281-8766-3592052252a9",
+              "pregunta": "¿Qué ha favorecido este cambio?",
+              "opciones": [
+                "Una respuesta educativa más individualizada para el ACNEE.",
+                "Una respuesta educativa más especializada para el ACNEE.",
+                "Una respuesta educativa más integradora para el ACNEE.",
+                "Una respuesta educativa más inclusiva para el ACNEE."
+              ],
+              "correcta": 3,
+              "explicacion": ""
+            },
+            {
+              "id": "3195905b-914e-475c-9380-bb77056e90d0",
+              "pregunta": "¿Qué modalidades de escolarización ha favorecido este cambio?",
+              "opciones": [
+                "Modalidades especializadas.",
+                "Modalidades no segregadoras.",
+                "Modalidades compensatorias.",
+                "Modalidades segregadoras."
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "2b993435-6e5c-4d04-8d77-1dc9e282da4b",
+              "pregunta": "¿Qué recursos contempla esta respuesta educativa?",
+              "opciones": [
+                "Recursos personales y materiales específicos.",
+                "Recursos personales y económicos específicos.",
+                "Recursos materiales y tecnológicos específicos.",
+                "Recursos personales y materiales ordinarios."
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "37a4d75f-bb7c-41de-a1c0-1e550594e36e",
+              "pregunta": "¿De qué fecha es el Texto Consolidado de la LOE-LOMLOE?",
+              "opciones": [
+                "1/4/2020.",
+                "1/4/2022.",
+                "1/4/2023.",
+                "1/4/2007."
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "1daad1dd-03a7-4790-9a83-b41b873fd6ed",
+              "pregunta": "¿Qué leyes orgánicas recoge el TC LOE-LOMLOE?",
+              "opciones": [
+                "Ley Orgánica 2/2006, de 3 de mayo, y Ley Orgánica 3/2020, de 29 de diciembre.",
+                "Ley Orgánica 2/2006 y Ley 17/2007.",
+                "Ley Orgánica 3/2020 y Ley 17/2007.",
+                "Ley Orgánica 2/2006 únicamente."
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "eeb0f9c6-3e7a-4f4a-9a7a-e81befae47ea",
+              "pregunta": "¿En qué artículo del TC LOE-LOMLOE se establecen los principios por los que se define el Sistema Educativo Español?",
+              "opciones": [
+                "Artículo 2.",
+                "Artículo 4.",
+                "Artículo 1.",
+                "Artículo 5."
+              ],
+              "correcta": 2,
+              "explicacion": ""
+            },
+            {
+              "id": "58535dfa-cdfd-47e0-9dd6-05bbf2e71d00",
+              "pregunta": "¿Cuál es el primero de los principios por los que se define el Sistema Educativo Español?",
+              "opciones": [
+                "La autonomía de los centros educativos.",
+                "La participación de las familias.",
+                "La formación permanente del profesorado.",
+                "La calidad de la educación de todo el alumnado independientemente de sus circunstancias."
+              ],
+              "correcta": 3,
+              "explicacion": ""
+            },
+            {
+              "id": "a8eb3a9d-7893-48a2-baa1-4b5b5d71e34b",
+              "pregunta": "¿En qué principios se deberá sustentar la atención educativa del alumnado?",
+              "opciones": [
+                "En el equilibrio entre los principios de personalización de la enseñanza e inclusión.",
+                "En la especialización y segregación del alumnado.",
+                "En la homogeneización de la enseñanza.",
+                "En la competitividad y el rendimiento académico."
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "8c8c338d-4ad0-4488-9a8b-90cd75a3cec9",
+              "pregunta": "¿Qué ley aboga por el equilibrio entre los principios de personalización de la enseñanza e inclusión?",
+              "opciones": [
+                "Ley Orgánica 2/2006.",
+                "Ley 17/2007, de Educación de Andalucía.",
+                "Ley Orgánica 3/2020.",
+                "Ninguna de las anteriores."
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "845fb191-0825-4f50-a052-1309b5fd468d",
+              "pregunta": "¿De qué debe partir la atención educativa del alumnado?",
+              "opciones": [
+                "De los resultados académicos exclusivamente.",
+                "De los recursos disponibles en el centro.",
+                "De las características psicoevolutivas de cada alumno y de su estilo de aprendizaje.",
+                "De la edad cronológica exclusivamente."
+              ],
+              "correcta": 2,
+              "explicacion": ""
+            },
+            {
+              "id": "483ae87b-1978-4bbf-a561-7371f65c3b56",
+              "pregunta": "¿En qué radica la importancia de este tema?",
+              "opciones": [
+                "En conocer exclusivamente la normativa vigente.",
+                "En analizar los recursos materiales de los centros.",
+                "En clasificar los diferentes tipos de discapacidad.",
+                "En comprender adecuadamente la situación actual de la educación especial y la atención a la diversidad."
+              ],
+              "correcta": 3,
+              "explicacion": ""
+            },
+            {
+              "id": "d1635329-9d16-4561-9a71-5dbf8e4725d3",
+              "pregunta": "¿Qué es necesario realizar para comprender la situación actual de la educación especial y la atención a la diversidad?",
+              "opciones": [
+                "Una revisión histórica sobre cómo se ha concebido la discapacidad y sus implicaciones educativas.",
+                "Una evaluación del rendimiento académico.",
+                "Un análisis de los recursos económicos.",
+                "Una clasificación de los centros educativos."
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "0634df8b-7b6c-4922-904a-c5a923352779",
+              "pregunta": "¿Qué autor señala que el siglo XX supuso un punto de inflexión en la práctica educativa?",
+              "opciones": [
+                "Piaget (2014).",
+                "Marchesi (2014).",
+                "Vygotsky (2014).",
+                "Ausubel (2014)."
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "14b1d896-cbc2-4f67-beaa-5aff5d2650aa",
+              "pregunta": "Según Marchesi (2014), ¿qué siglo supuso un punto de inflexión en la práctica educativa?",
+              "opciones": [
+                "Siglo XVIII.",
+                "Siglo XIX.",
+                "Siglo XX.",
+                "Siglo XXI."
+              ],
+              "correcta": 2,
+              "explicacion": ""
+            },
+            {
+              "id": "bfbc1504-f7b0-4d50-9261-eae9a4e7f5c1",
+              "pregunta": "¿Qué finalidad tuvieron los cambios significativos producidos durante el siglo XX en la práctica educativa?",
+              "opciones": [
+                "Especializar los centros educativos.",
+                "Mejorar exclusivamente el rendimiento académico.",
+                "Establecer modalidades de escolarización segregadoras.",
+                "Garantizar que todos los estudiantes, incluidos aquellos con mayores dificultades, reciban el apoyo necesario para alcanzar su máximo potencial."
+              ],
+              "correcta": 3,
+              "explicacion": ""
+            }
+          ]
+        },
+        {
+          "id": "2184a6f6-4aeb-4e8c-86ff-1e8e05866617",
+          "titulo": "2. LA EVOLUCIÓN HISTÓRICA DE LA EDUCACIÓN ESPECIAL EN LAS ÚLTIMAS DÉCADAS",
+          "descripcion": "",
+          "penalizacion": {
+            "activa": false,
+            "valor": 0.25
+          },
+          "notaAprobado": 5,
+          "preguntas": [
+            {
+              "id": "9b3026c3-3f72-4972-84ec-430f69f480f3",
+              "pregunta": "DE LA  ______ Y EL MODELO CLÍNICO A LA ___________ DE SERVICIOS Y AL MODELO PEDAGÓGICO.",
+              "opciones": [
+                "INSTITUCIONALIZACIÓN / NORMALIZACIÓN",
+                "FORMALIZACIÓN / DEFINICIÓN",
+                "INSTITUCIONALIZACIÓN / DEFINICIÓN",
+                "FORMALIZACIÓN / NORMALIZACIÓN"
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "92de6e93-f71f-42fa-bfff-33768394608b",
+              "pregunta": "La concepción de las personas entendidas como “deficientes” ha ido variando a lo largo de la historia, influida por los cambios ___________. Aunque el enunciado del tema solo se refiere a las últimas décadas, es necesario una breve introducción histórica para lograr una perspectiva diacrónica más adecuada.",
+              "opciones": [
+                "humanos, sociales y políticos",
+                "sociales y humanos",
+                "sociales, culturales y políticos",
+                "sociales, culturales y humanos"
+              ],
+              "correcta": 2,
+              "explicacion": ""
+            },
+            {
+              "id": "4f0d6a1c-0a7b-46c0-8b99-fdb178b1a82b",
+              "pregunta": "___________ señala 6 etapas en la evolución histórica de la Educación Especial en el ___________.",
+              "opciones": [
+                "García Pastor (1995) / colegio",
+                "García Pastor (1995) / contexto europeo",
+                "Piaget (1995) / marco educativo",
+                "García Pastor (1995) / contexto español"
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "3d611d1d-8d1c-4328-b1ec-0bf7663143ee",
+              "pregunta": "hasta finales del siglo XVIII",
+              "opciones": [
+                "Los comienzos de la Educación Especial",
+                "Prehistoria de la Educación Especial",
+                "La generalización de la Educación Especial",
+                "La integración educativa"
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "6d70b6de-c09e-403b-96d9-917af2666960",
+              "pregunta": "inicios s.XIX",
+              "opciones": [
+                "La corriente inclusiva",
+                "Los comienzos de la Educación Especial",
+                "La integración educativa",
+                "Cuestionamiento del modelo clínico"
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "9ff593ea-1221-45eb-8f4d-0f4286ded564",
+              "pregunta": "S. XIX y principios del XX",
+              "opciones": [
+                "La generalización de la Educación Especial",
+                "Cuestionamiento del modelo clínico",
+                "Los comienzos de la Educación Especial",
+                "Prehistoria de la Educación Especial"
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "e1c65de6-188f-4801-8ba8-2b36a96c78e6",
+              "pregunta": "años 60",
+              "opciones": [
+                "La generalización de la Educación Especial",
+                "Prehistoria de la Educación Especial",
+                "Cuestionamiento del modelo clínico",
+                "La corriente inclusiva"
+              ],
+              "correcta": 0,
+              "explicacion": ""
+            },
+            {
+              "id": "9241acac-4bd7-42e9-86d0-ec6bbab31ccc",
+              "pregunta": "finales s. XX",
+              "opciones": [
+                "Prehistoria de la Educación Especial",
+                "Cuestionamiento del modelo clínico",
+                "La integración educativa",
+                "Los comienzos de la Educación Especial"
+              ],
+              "correcta": 2,
+              "explicacion": ""
+            },
+            {
+              "id": "ed3d2d9e-9701-4fda-9397-8f51132148f8",
+              "pregunta": "hasta la actualidad",
+              "opciones": [
+                "Los comienzos de la Educación Especial",
+                "La corriente inclusiva",
+                "La generalización de la Educación Especial",
+                "Cuestionamiento del modelo clínico"
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            },
+            {
+              "id": "559f2d5b-b5e2-44c7-b288-5a70b801bedb",
+              "pregunta": "Hasta finales del XVIII → inicios del XIX → XIX y principios del XX → años 60 → finales del XX → actualidad.",
+              "opciones": [
+                "Prehistoria de la Educación Especial\nLos comienzos de la Educación Especial\nCuestionamiento del modelo clínico\nLa generalización de la Educación Especial\nLa integración educativa\nLa corriente inclusiva",
+                "Prehistoria de la Educación Especial\nLos comienzos de la Educación Especial\nLa generalización de la Educación Especial\nCuestionamiento del modelo clínico\nLa integración educativa\nLa corriente inclusiva",
+                "Prehistoria de la Educación Especial\nLos comienzos de la Educación Especial\nLa generalización de la Educación Especial\nLa integración educativa\nCuestionamiento del modelo clínico\nLa corriente inclusiva",
+                "Prehistoria de la Educación Especial\nLa generalización de la Educación Especial\nLos comienzos de la Educación Especial\nCuestionamiento del modelo clínico\nLa integración educativa\nLa corriente inclusiva"
+              ],
+              "correcta": 1,
+              "explicacion": ""
+            }
+          ]
+        }
+      ]
     }
   ]
 }
